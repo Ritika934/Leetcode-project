@@ -49,7 +49,7 @@ const createproblem = async(req,res) => {
      
   console.log("Judge0 Test Failed Details:");
         console.log("  Status ID:", test.status_id);
-        console.log("  Status Description:", test.status.description); //
+        console.log("  Status Description:", test.status.description); 
         console.log("  Stderr:", test.stderr);
         console.log("  Stdout:", test.stdout); 
         console.log("  Compile Output:", test.compile_output);
