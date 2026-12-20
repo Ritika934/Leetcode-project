@@ -1,13 +1,11 @@
 import { useState, useEffect } from "react";
 import axiosclient from "../axiosclient";
-import { CheckCircle, XCircle, AlertTriangle, Clock, Code, Zap, MemoryStick, FileText, ChevronDown, ChevronUp }
- from 'lucide-react';
+import { CheckCircle, XCircle, ChevronDown, ChevronUp } from 'lucide-react';
 
 const SubmissionHistory = ({ problemId }) => {
     const [submissions, setSubmissions] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
-    const [selectedSubmission, setSelectedSubmission] = useState(null);
     const [expandedRow, setExpandedRow] = useState(null);
 
     useEffect(() => {
@@ -15,11 +13,19 @@ const SubmissionHistory = ({ problemId }) => {
             setLoading(true);
             try {
                 const response = await axiosclient.get(`problem/submittedanswer/${problemId}`);
-                setSubmissions(response.data.finalanswer);
+                // Only submissions that executed without error
+                const raw = response.data?.finalanswer || [];
+                const validOnly = raw.filter(sub => sub.status === "accepted" || sub.status === "wrong");
+                setSubmissions(validOnly);
                 setError(null);
             } catch (err) {
-                setError("Failed to fetch submission history.");
-                console.error(err);
+                if (err.response?.status === 401) {
+                    setSubmissions([]);
+                    setError(null);
+                } else {
+                    setError("Failed to fetch submission history.");
+                    console.error(err);
+                }
             } finally {
                 setLoading(false);
             }
@@ -28,21 +34,19 @@ const SubmissionHistory = ({ problemId }) => {
         fetchSubmissions();
     }, [problemId]);
 
-    const getStatusInfo = (status,testcasesPassed,testcasestotal) => {
-        switch (status,testcasesPassed,testcasestotal) {
-            case "accepted","testcasesPassed==testcasestotal":
-                return { icon: <CheckCircle className="text-green-400" />, color: "text-green-400" };
-            case "accepted","testcasesPassed!==testcasestotal":
-                return { icon: <XCircle className="text-red-400" />, color: "text-red-400" };
-
-
-            case "error":
-                return { icon: <AlertTriangle className="text-yellow-400" />, color: "text-yellow-400" };
-            case "pending":
-                return { icon: <Clock className="text-blue-400" />, color: "text-blue-400" };
-            default:
-                return { icon: <AlertTriangle className="text-gray-400" />, color: "text-gray-400" };
+    const getStatusInfo = (status, testcasesPassed, testcasestotal) => {
+        if (status === "accepted") {
+            return {
+                icon: <CheckCircle size={18} className="text-emerald-400" />,
+                color: "text-emerald-400",
+                label: "Accepted"
+            };
         }
+        return {
+            icon: <XCircle size={18} className="text-rose-400" />,
+            color: "text-rose-400",
+            label: "Wrong Answer"
+        };
     };
 
     const formatMemory = (memory) => {
@@ -61,33 +65,33 @@ const SubmissionHistory = ({ problemId }) => {
 
     if (loading) {
         return (
-            <div className="flex justify-center items-center h-64">
-                <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-yellow-400"></div>
+            <div style={{ backgroundColor: '#000000' }} className="flex justify-center items-center h-64 bg-black">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-yellow-400"></div>
             </div>
         );
     }
 
     if (error) {
         return (
-            <div className="p-4 rounded-lg bg-red-500/10 text-red-400 text-center">
+            <div style={{ backgroundColor: '#000000' }} className="p-6 bg-black text-rose-400 text-center font-mono text-sm">
                 {error}
             </div>
         );
     }
 
     return (
-        <div className="container mx-auto p-4 font-mono text-gray-300">
-            <h2 className="text-2xl font-bold mb-6 text-center text-white">Submission History</h2>
+        <div style={{ backgroundColor: '#000000' }} className="w-full p-4 font-mono bg-black text-zinc-100 min-h-[400px]">
+            <h2 className="text-xl font-bold mb-6 text-white text-center">Submission History</h2>
 
             {submissions.length === 0 ? (
-                <div className="p-6 rounded-lg bg-[#1a1a1a] border border-gray-700/50 text-center">
-                    <p className="text-gray-400">No submissions found for this problem yet.</p>
+                <div style={{ backgroundColor: '#000000' }} className="p-8 bg-black text-center">
+                    <p className="text-zinc-400 text-sm">No valid submissions found for this problem yet.</p>
                 </div>
             ) : (
-                <div className="bg-[#1a1a1a] rounded-lg border border-gray-700/50 overflow-hidden">
+                <div style={{ backgroundColor: '#000000' }} className="bg-black rounded-xl border border-yellow-400/20 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="table-auto w-full text-left">
-                            <thead className="bg-gray-800/50 text-xs text-gray-400 uppercase tracking-wider">
+                            <thead className="bg-zinc-950 text-xs text-zinc-400 uppercase tracking-wider border-b border-zinc-800">
                                 <tr>
                                     <th className="p-4">Status</th>
                                     <th className="p-4">Language</th>
@@ -97,66 +101,47 @@ const SubmissionHistory = ({ problemId }) => {
                                     <th className="p-4 text-center">Details</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-700/50">
+                            <tbody className="divide-y divide-zinc-900">
                                 {submissions.map((sub) => {
-   const statusInfo = getStatusInfo(sub.status,sub.testcasesPassed,sub.testcasestotal);
-   const isExpanded = expandedRow === sub._id;
+                                    const { icon, color, label } = getStatusInfo(
+                                        sub.status,
+                                        sub.testcasesPassed,
+                                        sub.testcasestotal
+                                    );
+                                    const isExpanded = expandedRow === sub._id;
+
                                     return (
-                                     <>
-       <tr key={sub._id} className="hover:bg-gray-800/40 transition-colors duration-200">
-        <td className={`p-4 font-semibold flex items-center gap-2 ${statusInfo.color}`}>
-           {statusInfo.icon}
-                                                    {sub.status.charAt(0).toUpperCase() + sub.status.slice(1)}
-                                              </td>
-                                                <td className="p-4">{sub.language.toUpperCase()}</td>                                            <td className="p-4">{sub.runtime !== null ? `${sub.runtime}s` : 'N/A'}</td>
-                                                <td className="p-4">{formatMemory(sub.memory)}</td>
-                                                <td className="p-4 text-sm text-gray-400">{formatDate(sub.createdAt)}</td>
-                                                <td className="p-4 text-center">
-                             <button onClick={() => toggleRow(sub._id)} className="p-2 rounded-md hover:bg-gray-700/50">
-                                                        {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                            {isExpanded && (
-                                                <tr className="bg-[#0a0a0a]">
-                                                    <td colSpan="6" className="p-0">
-                                                        <div className="p-4 bg-[#2a2a2a]/30">
-                                                            <h4 className="font-bold text-lg mb-4 text-white">
-                                                                Submission Details
-                                                            </h4>
-                                 <div className="flex flex-wrap gap-4 mb-4 text-sm">
-                                                                <div className="flex items-center gap-2 p-2 rounded-md bg-gray-700/40">
-                                      <Zap size={16} className="text-yellow-400" />
-                                                                    <span>Runtime: {sub.runtime !== null ? `${sub.runtime}s` : 'N/A'}</span>
-                             </div>
-                                  <div className="flex items-center gap-2 p-2 rounded-md bg-gray-700/40">
-                                                                    <MemoryStick size={16} className="text-blue-400" />
-                               <span>Memory: {formatMemory(sub.memory)}</span>
-                                                                </div>
-                                                                <div className="flex items-center gap-2 p-2 rounded-md bg-gray-700/40">
-                                           <FileText size={16} className="text-green-400" />
-                                                                    <span>Testcases: {sub.testcasesPassed}/{sub.testcasestotal}</span>
-                                                                </div>
-                                                            </div>
-
-                                                            {sub.Error_Message && (
-                                                                <div className="p-3 mb-4 rounded-md bg-red-500/10 text-red-400">
-                                                                    <p><strong>Error:</strong> {sub.Error_Message}</p>
-                                                                </div>
-                                                            )}
-
-                                                            <div className="bg-[#0a0a0a] rounded-lg border border-gray-700/50">
-                                                                <div className="px-4 py-2 bg-gray-800/50 rounded-t-lg flex items-center gap-2">
-                                                                    <Code size={16} />
-                                                                    <span className="font-semibold text-white">{sub.language.toUpperCase()} Code</span>
-                                                                </div>
-                                                                <pre className="p-4 text-sm text-gray-200 overflow-x-auto"><code>{sub.code}</code></pre>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            )}
-                                        </>
+                                        <tr key={sub._id} className="hover:bg-zinc-950/70 transition-colors">
+                                            <td className="p-4">
+                                                <div className="flex items-center gap-2">
+                                                    {icon}
+                                                    <span className={`font-semibold capitalize ${color}`}>
+                                                        {label}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td className="p-4 capitalize text-zinc-300">
+                                                {sub.language}
+                                            </td>
+                                            <td className="p-4 text-zinc-300">
+                                                {sub.runtime !== undefined ? `${sub.runtime}s` : 'N/A'}
+                                            </td>
+                                            <td className="p-4 text-zinc-300">
+                                                {formatMemory(sub.memory)}
+                                            </td>
+                                            <td className="p-4 text-zinc-400 text-xs">
+                                                {formatDate(sub.createdAt)}
+                                            </td>
+                                            <td className="p-4 text-center">
+                                                <button
+                                                    onClick={() => toggleRow(sub._id)}
+                                                    className="p-1 rounded hover:bg-zinc-800 text-yellow-400 transition-colors"
+                                                    title={isExpanded ? "Collapse code" : "View code"}
+                                                >
+                                                    {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                                                </button>
+                                            </td>
+                                        </tr>
                                     );
                                 })}
                             </tbody>
@@ -169,17 +154,3 @@ const SubmissionHistory = ({ problemId }) => {
 };
 
 export default SubmissionHistory;
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -11,6 +11,7 @@ const videoRouter=require("./video/videocreator");
 const cors = require('cors');
 const apiRouter = require("./userAuthent.js/googleapi");
 const streakRouter=require("./streak/streakRouter")
+const contestRouter=require("./contest/contestRouter")
 const helmet = require('helmet');
 const resumeRouter=require("./Resume/ResumeRouter") 
 const app=express()
@@ -66,6 +67,7 @@ app.use("/video", videoRouter);
 app.use("/resume",resumeRouter)
 app.use("/api",apiRouter)
 app.use("/streak",streakRouter)
+app.use("/contest",contestRouter)
 
 app.use((error, _req, res, _next) => {
   console.error(error);

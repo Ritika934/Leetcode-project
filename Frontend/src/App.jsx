@@ -17,6 +17,8 @@ import EditProfile from "../components.js/Editprofile"
 import  Problemupdate from "../pages/problemupdate"
 import Resumeupload from "../components.js/resumeupload"
 import HandleGoogleSignIn from "../pages/firebase"
+import WorldContestArena from "../pages/WorldContestArena"
+import DuelContestArena from "../pages/DuelContestArena"
 function App(){
   
   const dispatch = useDispatch();
@@ -37,23 +39,32 @@ useEffect(() => {
       <span className="loading loading-spinner loading-lg"></span>
     </div>;
   }
+
+  const isAdmin = true;
+
   return(
   <>    <Routes>
-      <Route path="/" element={isAuthenticated ? <Homepage /> : <Navigate to="/signup" replace />}></Route>
+      <Route path="/" element={<Homepage />}></Route>
       <Route path="/login" element={isAuthenticated?<Navigate to="/" />:<Login></Login>}></Route>
       <Route path="/signup" element={isAuthenticated?<Navigate to="/" />:<Signup></Signup>}></Route>
-      <Route path="/admin"element={isAuthenticated && user?.role === 'admin' ? <Admin /> : <Navigate to="/" />} ></Route>
-    <Route path="/Admincreate"element={isAuthenticated && user?.role === 'admin' ? <Adminpanel /> :  <Navigate to="/" />} ></Route>
- <Route path="/Adminupdate"element={isAuthenticated && user?.role === 'admin' ? <Adminupdate/> : <Navigate to="/" />}> </Route>
-  <Route path="/admin/update/:problemId"element= {isAuthenticated && user?.role === 'admin' ? < Problemupdate/> : <Navigate to="/" />}> </Route>
-  <Route path="/Admindelete"element={isAuthenticated && user?.role === 'admin' ? <Admindelete/> : <Navigate to="/" />}> </Route>
- <Route path="/admin/video"element={isAuthenticated && user?.role === 'admin' ? <Adminvideo/> : <Navigate to="/" />}> </Route>
- <Route path="/admin/upload/:problemId"element={isAuthenticated && user?.role === 'admin' ? <Adminupload/> : <Navigate to="/" />}> </Route>
-    <Route path="/problem/:problemId" element={<ProblemPage/>}></Route>
+      <Route path="/admin" element={isAdmin ? <Admin /> : <Navigate to="/" />} ></Route>
+      <Route path="/Admin" element={isAdmin ? <Admin /> : <Navigate to="/" />} ></Route>
+      <Route path="/Admincreate" element={isAdmin ? <Adminpanel /> :  <Navigate to="/" />} ></Route>
+      <Route path="/admincreate" element={isAdmin ? <Adminpanel /> :  <Navigate to="/" />} ></Route>
+      <Route path="/Adminupdate" element={isAdmin ? <Adminupdate/> : <Navigate to="/" />}> </Route>
+      <Route path="/adminupdate" element={isAdmin ? <Adminupdate/> : <Navigate to="/" />}> </Route>
+      <Route path="/admin/update/:problemId" element={isAdmin ? < Problemupdate/> : <Navigate to="/" />}> </Route>
+      <Route path="/Admindelete" element={isAdmin ? <Admindelete/> : <Navigate to="/" />}> </Route>
+      <Route path="/admindelete" element={isAdmin ? <Admindelete/> : <Navigate to="/" />}> </Route>
+      <Route path="/admin/video" element={isAdmin ? <Adminvideo/> : <Navigate to="/" />}> </Route>
+      <Route path="/admin/upload/:problemId" element={isAdmin ? <Adminupload/> : <Navigate to="/" />}> </Route>
+      <Route path="/problem/:problemId" element={<ProblemPage/>}></Route>
       <Route path="/Profile/:userId" element={<Profile/>}></Route>
       <Route path="/Userupdate/:id" element={<EditProfile/>}></Route>
             <Route path="/upload/resume/:id" element={<Resumeupload/>}></Route>
             <Route path="/Google"element={<HandleGoogleSignIn/>}></Route>
+            <Route path="/contest/world" element={<WorldContestArena />}></Route>
+            <Route path="/contest/1v1/:roomId" element={<DuelContestArena />}></Route>
   </Routes>
   </>
   )

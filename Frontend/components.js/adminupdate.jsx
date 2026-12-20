@@ -1,29 +1,24 @@
-
 import {useEffect, useState} from "react";
 import axiosclient from "../axiosclient";
 import { NavLink } from "react-router";
-
 function Adminupdate() {
     const [problem, setproblem] = useState([]);
     const [loading, setloading] = useState(false);
     const [error, setError] = useState(null)
-
     const fetchproblem = async () => {
         try {
             setloading(true);
             const {data} = await axiosclient.get("/problem/getallproblems");
             setError(null);
             setproblem(data);
-        } catch(err) {
+        }
+        catch(err) {
             console.log("Error" + err.message);
             setError(err.response?.data?.error || err.message);
         } finally {
             setloading(false);
         }
     };
-
-    
-
     useEffect(() => {
         fetchproblem();
     }, [])
@@ -60,7 +55,7 @@ if(error){
             <div className="container mx-auto p-4">
                 <div className="flex justify-center items-center mb-6">
                     <h1 className="text-3xl font-bold">
-                        Video Upload and Delete
+                        Update Problems
                     </h1>
                 </div>
                 <div className="overflow-x-auto">
@@ -98,7 +93,7 @@ if(error){
                                         <div className="space-x-2">
                                            
                                                 <NavLink to={`/admin/update/${problem._id}`}
-                                                className={`btn btn-primary`}>
+     className={`btn btn-primary`}>
                                                     Update problem
                                                 </NavLink>
                                         </div>
@@ -112,5 +107,4 @@ if(error){
         </>
     );
 }
-
 export default Adminupdate;

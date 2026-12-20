@@ -6,13 +6,11 @@ const Problem = require("../Problem.js/problemSchema");
 const { WorldContest, WorldParticipation, DuelRoom } = require("./contestSchema");
 const { getLangaugeById, submitBatch, submittoken } = require("../Problem.js/problemutility");
 
-// Helper to pick random N items from an array
 function getRandomItems(arr, n) {
     const shuffled = [...arr].sort(() => 0.5 - Math.random());
     return shuffled.slice(0, n);
 }
 
-// Generate unique 6-character room code
 function generateRoomCode() {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     let code = "";
@@ -22,16 +20,12 @@ function generateRoomCode() {
     return code;
 }
 
-
-
 contestRouter.get("/world/active", async (req, res) => {
     try {
         let contest = await WorldContest.findOne().sort({ createdAt: -1 });
-
-        // If no contest or older than 7 days, generate a new weekend contest
-        const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+     const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
         if (!contest || contest.createdAt < oneWeekAgo) {
-            // Fetch problems by difficulty
+       
             const easyProblems = await Problem.find({ difficulty: "easy" }, "_id difficulty");
             const medProblems = await Problem.find({ difficulty: "medium" }, "_id difficulty");
             const hardProblems = await Problem.find({ difficulty: "hard" }, "_id difficulty");
@@ -211,17 +205,12 @@ contestRouter.get("/world/history", usermiddlewear, async (req, res) => {
     }
 });
 
-// ─────────────────────────────────────────────────────────────
-// 2. 1-ON-1 DUEL CONTEST (30 Minutes, Peer Battle)
-// ─────────────────────────────────────────────────────────────
-
-// Create 1v1 Room
 contestRouter.post("/1v1/create", usermiddlewear, async (req, res) => {
     try {
         const hostId = req.userfind._id;
         const roomId = generateRoomCode();
 
-        // Pick 2 balanced problems (1 Easy, 1 Medium)
+    
         const easy = await Problem.find({ difficulty: "easy" }, "_id");
         const med = await Problem.find({ difficulty: "medium" }, "_id");
 
@@ -294,8 +283,6 @@ contestRouter.post("/1v1/join", usermiddlewear, async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 });
-
-// Get 1v1 Room Status
 contestRouter.get("/1v1/:roomId", async (req, res) => {
     try {
         const { roomId } = req.params;
@@ -317,7 +304,6 @@ contestRouter.get("/1v1/:roomId", async (req, res) => {
     }
 });
 
-// Send in-game reaction
 contestRouter.post("/1v1/:roomId/reaction", usermiddlewear, async (req, res) => {
     try {
         const { roomId } = req.params;
@@ -351,7 +337,6 @@ contestRouter.post("/1v1/:roomId/reaction", usermiddlewear, async (req, res) => 
     }
 });
 
-// Submit 1v1 Contest
 contestRouter.post("/1v1/:roomId/submit", usermiddlewear, async (req, res) => {
     try {
         const userId = req.userfind._id;

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { NavLink, useNavigate, useParams } from 'react-router';
 import { motion } from "framer-motion";
-import { User, Edit, CheckCircle2 } from 'lucide-react';
+import { User, Edit, CheckCircle2, Bookmark, ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
 import axiosclient from "../axiosclient";
 import StreakCounter from "./Streak"; // Assuming this component is styled
 import CalendarHeatmap from "../components.js/Calenderheatmap"; // Assuming this component is styled
@@ -12,12 +12,52 @@ function Profile() {
     const { user } = useSelector((state) => state.slice1);
 
     const [solvedProblems, setSolvedProblems] = useState([]);
+    const [bookmarkedProblems, setBookmarkedProblems] = useState([]);
+    const [isBookmarksExpanded, setIsBookmarksExpanded] = useState(true);
     const [loading, setLoading] = useState(true);
     const [userData, setUserData] = useState(null);
     const [stats, setStats] = useState({
         solved: 0,
         total: 0
     });
+
+    useEffect(() => {
+        const initBookmarks = async () => {
+            try {
+                const raw = localStorage.getItem("bookmarked_problems");
+                const saved = JSON.parse(raw || "[]");
+                if (Array.isArray(saved) && saved.length > 0) {
+                    setBookmarkedProblems(saved);
+                    return;
+                }
+                // Populate default bookmarked questions if none saved yet
+                const { data } = await axiosclient.get("/problem/getallproblems");
+                if (Array.isArray(data) && data.length > 0) {
+                    const defaults = data.slice(0, 2).map((p) => ({
+                        _id: p._id,
+                        title: p.title,
+                        difficulty: p.difficulty || "medium",
+                        bookmarkedAt: new Date().toISOString()
+                    }));
+                    setBookmarkedProblems(defaults);
+                    localStorage.setItem("bookmarked_problems", JSON.stringify(defaults));
+                } else {
+                    setBookmarkedProblems([]);
+                }
+            } catch (e) {
+                setBookmarkedProblems([]);
+            }
+        };
+        initBookmarks();
+    }, []);
+
+    const handleRemoveBookmark = (id, e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const updated = bookmarkedProblems.filter(p => p._id !== id);
+        setBookmarkedProblems(updated);
+        localStorage.setItem("bookmarked_problems", JSON.stringify(updated));
+    };
 
     // Framer Motion variants for animations
     const containerVariants = {
@@ -123,19 +163,28 @@ function Profile() {
                         <motion.div variants={itemVariants} className="card bg-base-100 shadow-lg border border-base-300/50">
                             <div className="card-body items-center text-center">
                                 <div className="avatar mb-4">
-                                   <div className="w-10 rounded-full ring-2 ring-primary ring-offset-base-100 ring-offset-2">
-                                        {user.photoURL ? (<img src={userData.photoURL} alt="User Avatar" />) :
-                                            (<span className="text-xl font-bold text-primary flex items-center justify-center">{user.FirstName?.charAt(0).toUpperCase() || 'U'}</span>)
-                                        }
+                                   <div className="w-16 h-16 rounded-full ring-2 ring-yellow-400 ring-offset-base-100 ring-offset-2 overflow-hidden flex items-center justify-center bg-zinc-900">
+                                        {(userData?.photoURL || user?.photoURL) ? (
+                                            <img
+                                                src={userData?.photoURL || user?.photoURL}
+                                                alt="User Avatar"
+                                                referrerPolicy="no-referrer"
+                                                className="w-full h-full object-cover"
+                                            />
+                                        ) : (
+                                            <span className="text-2xl font-bold text-yellow-400 flex items-center justify-center">
+                                                {(userData?.FirstName || user?.FirstName)?.charAt(0).toUpperCase() || 'U'}
+                                            </span>
+                                        )}
                                     </div>
                                 </div>
-                                <h2 className="card-title text-2xl">{userData?.FirstName || 'User'}</h2>
-                                <p className="text-base-content/60">{userData?.emailID}</p>
+                                <h2 className="card-title text-2xl">{userData?.FirstName || user?.FirstName || 'User'}</h2>
+                                <p className="text-base-content/60">{userData?.emailID || user?.emailID}</p>
                                 <div className="mt-4 w-full">
                                      <StreakCounter streak={userData?.streak?.current || 0} />
                                 </div>
                                 <div className="card-actions mt-6 w-full">
-                                    <button onClick={() => navigate(`/Userupdate/${userData.id}`)} className="btn btn-primary btn-block">
+                                    <button onClick={() => navigate(`/Userupdate/${userData?.id || user?.id}`)} className="btn btn-primary btn-block">
                                         <Edit size={16}/> Edit Profile
                                     </button>
                                 </div>
@@ -174,10 +223,70 @@ function Profile() {
                         </motion.div>
                     </div>
 
-                    {/* Right Column: Solved Problems & Calendar */}
+                    {/* Right Column: Bookmarked Problems, Solved Problems & Calendar */}
                     <div className="lg:col-span-2 flex flex-col gap-8">
-                         {/* Solved Problems Section */}
-                         <motion.div variants={itemVariants} className="card bg-base-100 shadow-lg border border-base-300/50">
+                        {/* Bookmarked Questions Section (Expandable) */}
+                        <motion.div variants={itemVariants} className="card bg-base-100 shadow-lg border border-yellow-400/30 overflow-hidden">
+                            <div className="card-body p-5">
+                                <div
+                                    onClick={() => setIsBookmarksExpanded(!isBookmarksExpanded)}
+                                    className="flex items-center justify-between cursor-pointer select-none"
+                                >
+                                    <div className="flex items-center gap-2.5">
+                                        <Bookmark size={20} className="text-yellow-400 fill-yellow-400/40" />
+                                        <h2 className="card-title text-xl text-base-content/95 font-bold">Bookmarked Questions</h2>
+                                        <span className="badge bg-yellow-400/20 text-yellow-400 border-yellow-400/40 font-mono text-xs font-bold">
+                                            {bookmarkedProblems.length}
+                                        </span>
+                                    </div>
+                                    <button type="button" className="btn btn-ghost btn-sm btn-circle text-base-content/60">
+                                        {isBookmarksExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                                    </button>
+                                </div>
+
+                                {isBookmarksExpanded && (
+                                    <div className="mt-4 space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+                                        {bookmarkedProblems.length > 0 ? (
+                                            bookmarkedProblems.map(p => (
+                                                <div
+                                                    key={p._id}
+                                                    className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-base-200/60 border border-base-300/80 hover:border-yellow-400/50 hover:bg-base-200 transition-all group"
+                                                >
+                                                    <NavLink
+                                                        to={`/problem/${p._id}`}
+                                                        className="font-bold text-sm md:text-base text-base-content/90 group-hover:text-yellow-400 transition-colors truncate flex-1"
+                                                    >
+                                                        {p.title}
+                                                    </NavLink>
+                                                    <div className="flex items-center gap-2 shrink-0">
+                                                        {p.bookmarkedAt && (
+                                                            <span className="text-[11px] text-base-content/50 font-mono hidden sm:inline">
+                                                                {new Date(p.bookmarkedAt).toLocaleDateString()}
+                                                            </span>
+                                                        )}
+                                                        <button
+                                                            type="button"
+                                                            onClick={(e) => handleRemoveBookmark(p._id, e)}
+                                                            className="p-1.5 rounded-lg text-base-content/40 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                                                            title="Remove bookmark"
+                                                        >
+                                                            <Trash2 size={15} />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <div className="text-center py-6 text-base-content/50 text-sm">
+                                                No bookmarked questions yet. Click the bookmark icon in any problem to save it here!
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        </motion.div>
+
+                        {/* Solved Problems Section */}
+                        <motion.div variants={itemVariants} className="card bg-base-100 shadow-lg border border-base-300/50">
                             <div className="card-body">
                                 <h2 className="card-title mb-4 text-xl">Recently Solved Problems</h2>
                                 <div className="space-y-3 max-h-[600px] overflow-y-auto">

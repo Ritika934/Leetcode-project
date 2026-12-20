@@ -1,19 +1,22 @@
-
 import React, { useState, useEffect } from 'react';
 import axiosclient from '../axiosclient';
 import { useParams, useNavigate } from 'react-router';
 import { motion } from 'framer-motion';
-import { User, Cake, Users, Briefcase, Sparkles, School, Trash2, PlusCircle, Upload, FileText, AlertCircle, CheckCircle, ArrowLeft } from 'lucide-react';
+import {
+    User, Cake, Users, Briefcase, Sparkles, School,
+    Trash2, PlusCircle, Upload, FileText, AlertCircle, CheckCircle, Save
+} from 'lucide-react';
 
-// --- Corrected: FormSection is now a standalone component ---
-// It's defined outside the EditProfile component to prevent re-creation on every render.
-const FormSection = ({ title, children }) => (
-    <div className="bg-base-200/50 backdrop-blur-sm p-6 md:p-8 rounded-2xl shadow-md border border-base-300/20 border-l-4 border-l-primary">
-        <h2 className="text-2xl font-bold text-primary-focus mb-6">{title}</h2>
-        <div className="space-y-6">{children}</div>
+// Clean black FormSection matching Adminpanel styling
+const FormSection = ({ title, icon, children }) => (
+    <div className="group bg-black p-6 md:p-8 rounded-2xl border border-yellow-400/30 hover:border-yellow-400/70 transition-all duration-200 shadow-[0_4px_24px_rgba(0,0,0,0.8)] mb-10">
+        <h2 className="text-2xl md:text-3xl font-black text-white group-hover:text-yellow-400 transition-colors mb-8 flex items-center gap-3">
+            {icon && <span className="text-yellow-400">{icon}</span>}
+            <span>{title}</span>
+        </h2>
+        <div className="space-y-8">{children}</div>
     </div>
 );
-
 
 const EditProfile = () => {
     const { id } = useParams();
@@ -37,10 +40,9 @@ const EditProfile = () => {
     const [hasResume, setHasResume] = useState(false);
     const [resumeMessage, setResumeMessage] = useState('');
 
-    // Framer Motion Variants
     const containerVariants = {
         hidden: { opacity: 0 },
-        visible: { opacity: 1, transition: { staggerChildren: 0.15 } }
+        visible: { opacity: 1, transition: { staggerChildren: 0.12 } }
     };
 
     const itemVariants = {
@@ -53,7 +55,7 @@ const EditProfile = () => {
             try {
                 setLoading(true);
                 setError('');
-                
+
                 const userResponse = await axiosclient.get("/user/check");
                 const fetchedUser = userResponse.data.user;
 
@@ -68,10 +70,12 @@ const EditProfile = () => {
                     Work: fetchedUser.Work || '',
                 });
 
-                const resumeResponse = await axiosclient.get("/resume/check");
-                if (resumeResponse.data.resume) {
-                    setHasResume(true);
-                }
+                try {
+                    const resumeResponse = await axiosclient.get("/resume/check");
+                    if (resumeResponse.data.resume) {
+                        setHasResume(true);
+                    }
+                } catch {}
             } catch (err) {
                 console.error("Failed to load user data:", err);
                 setError('Failed to load user data. Please try again.');
@@ -117,7 +121,7 @@ const EditProfile = () => {
         try {
             await axiosclient.put(`/user/update/${id}`, userData);
             setSuccess("Profile updated successfully! Redirecting...");
-            setTimeout(() => navigate(`/profile/${id}`), 2000);
+            setTimeout(() => navigate(`/Profile/${id}`), 1500);
         } catch (err) {
             console.error("Error updating user:", err);
             setError(err.response?.data?.message || "An unexpected error occurred.");
@@ -133,7 +137,7 @@ const EditProfile = () => {
                 const response = await axiosclient.delete(`/resume/delete/${id}`);
                 setResumeMessage(response.data.message);
                 setHasResume(false);
-            } catch (error) {
+            } catch {
                 setResumeMessage('Failed to delete resume.');
             }
         } else {
@@ -143,129 +147,279 @@ const EditProfile = () => {
 
     if (loading) {
         return (
-            <div className="flex justify-center items-center min-h-screen bg-base-100">
-                <span className="loading loading-spinner loading-lg text-primary"></span>
+            <div style={{ backgroundColor: '#000000' }} className="flex justify-center items-center min-h-screen bg-black">
+                <span className="loading loading-spinner loading-lg text-yellow-400"></span>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-base-100 p-4 sm:p-6 md:p-8 font-sans">
-            <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-base-100 via-base-200/5 to-base-100 -z-10"></div>
-            
-            <div className="max-w-4xl mx-auto">
-                <motion.div 
-                    initial={{ opacity: 0, y: -30 }} 
-                    animate={{ opacity: 1, y: 0 }} 
-                    transition={{ duration: 0.5, ease: "easeOut" }}
-                    className="mb-10 text-center"
+        <div style={{ backgroundColor: '#000000' }} className="min-h-screen bg-black text-white font-sans selection:bg-yellow-400 selection:text-black py-10 px-4 sm:px-6 md:px-8">
+            <div className="max-w-5xl mx-auto">
+
+                <motion.div
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4 }}
+                    className="mb-12 text-center"
                 >
-                    <h1 className="text-4xl md:text-5xl font-extrabold mb-3 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                        Update Your Profile
+                    <h1 className="text-4xl md:text-5xl font-black mb-3 tracking-tight text-white hover:text-yellow-400 transition-colors cursor-default">
+                        Update Your <span className="text-yellow-400">Profile</span>
                     </h1>
-                    <p className="text-base-content/70 text-lg">Keep your professional identity sharp and up to date.</p>
+                    <p className="text-zinc-400 text-base md:text-lg hover:text-yellow-200/80 transition-colors">
+                        Keep your developer identity sharp, clean, and up to date.
+                    </p>
                 </motion.div>
 
                 <form onSubmit={handleSubmit}>
-                    <motion.div className="space-y-10" variants={containerVariants} initial="hidden" animate="visible">
-                        
-                        {/* --- Personal Information --- */}
+                    <motion.div className="space-y-12" variants={containerVariants} initial="hidden" animate="visible">
+
+                        {/* ─── PERSONAL INFORMATION ─── */}
                         <motion.div variants={itemVariants}>
-                            <FormSection title="Personal Information">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <label className="form-control w-full">
-                                        <div className="label"><span className="label-text font-semibold">First Name</span></div>
-                                        <div className="relative"><User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" size={20} /><input type="text" name="FirstName" value={userData.FirstName} onChange={handleChange} placeholder="Your name" className="input input-bordered w-full pl-11 focus:ring-2 focus:ring-primary" required /></div>
-                                    </label>
-                                    <label className="form-control w-full">
-                                        <div className="label"><span className="label-text font-semibold">Age</span></div>
-                                        <div className="relative"><Cake className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" size={20} /><input type="number" name="age" value={userData.age} onChange={handleChange} placeholder="Your age" className="input input-bordered w-full pl-11 focus:ring-2 focus:ring-primary" /></div>
-                                    </label>
-                                    <label className="form-control w-full md:col-span-2">
-                                        <div className="label"><span className="label-text font-semibold">Gender</span></div>
-                                        <div className="relative"><Users className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" size={20} /><select name="Gender" value={userData.Gender} onChange={handleChange} className="select select-bordered w-full pl-11 focus:ring-2 focus:ring-primary"><option>Male</option><option>Female</option><option>Other</option></select></div>
-                                    </label>
+                            <FormSection title="Personal Information" icon={<User size={28} />}>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div className="space-y-3">
+                                        <label className="text-lg md:text-xl font-bold text-white hover:text-yellow-400 transition-colors block">
+                                            First Name
+                                        </label>
+                                        <div className="relative">
+                                            <User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={18} />
+                                            <input
+                                                type="text"
+                                                name="FirstName"
+                                                value={userData.FirstName}
+                                                onChange={handleChange}
+                                                placeholder="Your name"
+                                                className="w-full bg-black text-white border border-yellow-400/40 hover:border-yellow-400 focus:border-yellow-400 focus:outline-none focus:ring-1 focus:ring-yellow-400 rounded-xl pl-11 pr-4 py-3.5 text-base transition-all placeholder:text-zinc-600"
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-3">
+                                        <label className="text-lg md:text-xl font-bold text-white hover:text-yellow-400 transition-colors block">
+                                            Age
+                                        </label>
+                                        <div className="relative">
+                                            <Cake className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={18} />
+                                            <input
+                                                type="number"
+                                                name="age"
+                                                value={userData.age}
+                                                onChange={handleChange}
+                                                placeholder="Your age"
+                                                className="w-full bg-black text-white border border-yellow-400/40 hover:border-yellow-400 focus:border-yellow-400 focus:outline-none focus:ring-1 focus:ring-yellow-400 rounded-xl pl-11 pr-4 py-3.5 text-base transition-all placeholder:text-zinc-600"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-3 md:col-span-2">
+                                        <label className="text-lg md:text-xl font-bold text-white hover:text-yellow-400 transition-colors block">
+                                            Gender
+                                        </label>
+                                        <div className="relative">
+                                            <Users className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={18} />
+                                            <select
+                                                name="Gender"
+                                                value={userData.Gender}
+                                                onChange={handleChange}
+                                                className="w-full bg-black text-white border border-yellow-400/40 hover:border-yellow-400 focus:border-yellow-400 focus:outline-none focus:ring-1 focus:ring-yellow-400 rounded-xl pl-11 pr-4 py-3.5 text-base cursor-pointer transition-all"
+                                            >
+                                                <option value="Male" className="bg-black text-white">Male</option>
+                                                <option value="Female" className="bg-black text-white">Female</option>
+                                                <option value="Other" className="bg-black text-white">Other</option>
+                                            </select>
+                                        </div>
+                                    </div>
                                 </div>
                             </FormSection>
                         </motion.div>
 
-                        {/* --- Professional Details --- */}
+                        {/* ─── PROFESSIONAL DETAILS ─── */}
                         <motion.div variants={itemVariants}>
-                            <FormSection title="Professional Details">
-                                <label className="form-control w-full">
-                                    <div className="label"><span className="label-text font-semibold">One-Line Summary</span></div>
-                                    <textarea name="Summary" value={userData.Summary} onChange={handleChange} className="textarea textarea-bordered h-20 focus:ring-2 focus:ring-primary" placeholder="e.g., Passionate Full-Stack Developer with a love for React and clean code."></textarea>
-                                </label>
-                                <label className="form-control w-full">
-                                    <div className="label">
-                                      <span className="label-text font-semibold">Current Position</span></div>
-                                    <div className="relative"><Briefcase 
-                                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" 
-                                    size={20} /><input type="text" name="Work" value={userData.Work}
-                                     onChange={handleChange} placeholder="Software Engineer @ FangCode" 
-                                     className="input input-bordered w-full pl-11 focus:ring-2 focus:ring-primary" />
-                                     </div>
-                                </label>
-                                <label className="form-control w-full">
-                                    <div className="label"><span className="label-text font-semibold">Skills</span></div>
-                                    <div className="relative"><Sparkles className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" size={20} /><input type="text" name="Skills" value={userData.Skills} onChange={handleChange} placeholder="React, Node.js, Python, Figma" className="input input-bordered w-full pl-11 focus:ring-2 focus:ring-primary" /></div>
-                                    <div className="label"><span className="label-text-alt">
-                                      Please provide comma-separated values</span></div>
-                                </label>
+                            <FormSection title="Professional Details" icon={<Briefcase size={28} />}>
+                                <div className="space-y-3">
+                                    <label className="text-lg md:text-xl font-bold text-white hover:text-yellow-400 transition-colors block">
+                                        One-Line Summary
+                                    </label>
+                                    <textarea
+                                        name="Summary"
+                                        rows={4}
+                                        value={userData.Summary}
+                                        onChange={handleChange}
+                                        className="w-full bg-black text-white border border-yellow-400/40 hover:border-yellow-400 focus:border-yellow-400 focus:outline-none focus:ring-1 focus:ring-yellow-400 rounded-xl p-4 text-base leading-relaxed transition-all placeholder:text-zinc-600"
+                                        placeholder="e.g., Passionate Full-Stack Developer with a love for algorithms and clean code."
+                                    />
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div className="space-y-3">
+                                        <label className="text-lg md:text-xl font-bold text-white hover:text-yellow-400 transition-colors block">
+                                            Current Position
+                                        </label>
+                                        <div className="relative">
+                                            <Briefcase className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={18} />
+                                            <input
+                                                type="text"
+                                                name="Work"
+                                                value={userData.Work}
+                                                onChange={handleChange}
+                                                placeholder="Software Engineer @ ApexCode"
+                                                className="w-full bg-black text-white border border-yellow-400/40 hover:border-yellow-400 focus:border-yellow-400 focus:outline-none focus:ring-1 focus:ring-yellow-400 rounded-xl pl-11 pr-4 py-3.5 text-base transition-all placeholder:text-zinc-600"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-3">
+                                        <label className="text-lg md:text-xl font-bold text-white hover:text-yellow-400 transition-colors block">
+                                            Skills
+                                        </label>
+                                        <div className="relative">
+                                            <Sparkles className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={18} />
+                                            <input
+                                                type="text"
+                                                name="Skills"
+                                                value={userData.Skills}
+                                                onChange={handleChange}
+                                                placeholder="React, Node.js, C++, Python"
+                                                className="w-full bg-black text-white border border-yellow-400/40 hover:border-yellow-400 focus:border-yellow-400 focus:outline-none focus:ring-1 focus:ring-yellow-400 rounded-xl pl-11 pr-4 py-3.5 text-base transition-all placeholder:text-zinc-600"
+                                            />
+                                        </div>
+                                        <p className="text-xs text-zinc-500">Provide comma-separated values.</p>
+                                    </div>
+                                </div>
                             </FormSection>
                         </motion.div>
 
-                        {/* --- Resume Section --- */}
+                        {/* ─── RESUME ─── */}
                         <motion.div variants={itemVariants}>
-                            <FormSection title="Resume">
-                                <div className="flex items-center gap-4">
-                                    <button type="button" onClick={handleResume} className={`btn ${hasResume ? 'btn-outline btn-error' : 'btn-outline btn-primary'}`}>
-                                        {hasResume ? <><FileText size={16}/> Manage Resume</> : <><Upload size={16}/> Upload Resume</>}
+                            <FormSection title="Resume" icon={<FileText size={28} />}>
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl border border-yellow-400/30 bg-black">
+                                    <div>
+                                        <p className="text-base font-bold text-white">
+                                            {hasResume ? "Resume Uploaded" : "No Resume on File"}
+                                        </p>
+                                        <p className="text-xs text-zinc-400 mt-1">
+                                            {hasResume
+                                                ? "Your resume is saved and ready. Click to remove or replace it."
+                                                : "Upload your resume PDF to showcase your background."}
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={handleResume}
+                                        className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all cursor-pointer shrink-0 ${
+                                            hasResume
+                                                ? "bg-black border border-rose-500/60 text-rose-400 hover:bg-rose-500 hover:text-white"
+                                                : "bg-black border border-yellow-400/60 text-white hover:bg-yellow-400 hover:text-black"
+                                        }`}
+                                    >
+                                        {hasResume ? <><Trash2 size={16} /> Delete Resume</> : <><Upload size={16} /> Upload Resume</>}
                                     </button>
-                                    <p className="text-sm text-base-content/70">{hasResume ? "A resume is on file." : "No resume has been uploaded."}</p>
                                 </div>
-                                {resumeMessage && <div className="text-sm mt-2 text-info">{resumeMessage}</div>}
+                                {resumeMessage && <p className="text-sm text-yellow-400 font-medium">{resumeMessage}</p>}
                             </FormSection>
                         </motion.div>
 
-                        {/* --- Education Section --- */}
+                        {/* ─── EDUCATION ─── */}
                         <motion.div variants={itemVariants}>
-                            <FormSection title="Education">
-                                <div className="space-y-4">
+                            <FormSection title="Education" icon={<School size={28} />}>
+                                <div className="space-y-6">
+                                    <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-2 border-b border-yellow-400/20">
+                                        <p className="text-sm text-zinc-400">Add your universities, bootcamps, or academic degrees.</p>
+                                        <button
+                                            type="button"
+                                            onClick={addEducationField}
+                                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-yellow-400/60 bg-black text-white hover:bg-yellow-400 hover:text-black hover:border-yellow-400 font-bold text-sm transition-all cursor-pointer self-start sm:self-auto"
+                                        >
+                                            <PlusCircle size={16} />
+                                            <span>Add Institution</span>
+                                        </button>
+                                    </div>
+
                                     {userData.Education.map((edu, index) => (
-                                        <motion.div layout key={index} className="p-4 border border-base-300/50 rounded-lg bg-base-100 relative group">
-                                            <button type="button" onClick={() => removeEducationField(index)} className="btn btn-xs btn-circle btn-ghost absolute top-3 right-3 text-base-content/50 hover:bg-error hover:text-white"><Trash2 size={16}/></button>
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                <label className="form-control w-full">
-                                                    <div className="label"><span className="label-text font-semibold">Institute</span></div>
-                                                    <div className="relative"><School className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" size={20}/><input type="text" name="Institute" value={edu.Institute} onChange={(e) => handleEducationChange(index, e)} placeholder="University Name" className="input input-bordered w-full pl-11 focus:ring-2 focus:ring-primary"/></div>
-                                                </label>
-                                                <label className="form-control w-full">
-                                                    <div className="label"><span className="label-text font-semibold">Degree</span></div>
-                                                    <input type="text" name="Degree" value={edu.Degree} onChange={(e) => handleEducationChange(index, e)} placeholder="B.S. in Computer Science" className="input input-bordered w-full focus:ring-2 focus:ring-primary"/>
-                                                </label>
+                                        <div
+                                            key={index}
+                                            className="p-6 border border-yellow-400/40 hover:border-yellow-400 rounded-2xl bg-black relative group shadow-md transition-all space-y-4"
+                                        >
+                                            <div className="flex justify-between items-center">
+                                                <h4 className="text-lg font-black text-white group-hover:text-yellow-400 transition-colors">
+                                                    Institution #{index + 1}
+                                                </h4>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeEducationField(index)}
+                                                    className="p-2 rounded-xl text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                                                    title="Remove"
+                                                >
+                                                    <Trash2 size={18} />
+                                                </button>
                                             </div>
-                                        </motion.div>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                <div className="space-y-2">
+                                                    <label className="text-xs font-bold uppercase tracking-wider text-zinc-400">Institute</label>
+                                                    <div className="relative">
+                                                        <School className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={18} />
+                                                        <input
+                                                            type="text"
+                                                            name="Institute"
+                                                            value={edu.Institute}
+                                                            onChange={(e) => handleEducationChange(index, e)}
+                                                            placeholder="University Name"
+                                                            className="w-full bg-black text-white border border-yellow-400/30 hover:border-yellow-400 focus:border-yellow-400 focus:outline-none focus:ring-1 focus:ring-yellow-400 rounded-xl pl-11 pr-4 py-3 text-sm transition-all placeholder:text-zinc-600"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <label className="text-xs font-bold uppercase tracking-wider text-zinc-400">Degree</label>
+                                                    <input
+                                                        type="text"
+                                                        name="Degree"
+                                                        value={edu.Degree}
+                                                        onChange={(e) => handleEducationChange(index, e)}
+                                                        placeholder="B.Tech in Computer Science"
+                                                        className="w-full bg-black text-white border border-yellow-400/30 hover:border-yellow-400 focus:border-yellow-400 focus:outline-none focus:ring-1 focus:ring-yellow-400 rounded-xl px-4 py-3 text-sm transition-all placeholder:text-zinc-600"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
                                     ))}
-                                    <button type="button" onClick={addEducationField} className="btn btn-accent btn-outline btn-sm"><PlusCircle size={16} className="mr-1"/> Add Another Institution</button>
                                 </div>
                             </FormSection>
                         </motion.div>
-                        
-                        {/* --- Alerts & Submission --- */}
-                        <motion.div variants={itemVariants} className="pt-4 space-y-4">
-                            {error && <div role="alert" className="alert alert-error text-white shadow-lg"><AlertCircle size={20}/><span>{error}</span></div>}
-                            {success && <div role="alert" className="alert alert-success text-white shadow-lg"><CheckCircle size={20}/><span>{success}</span></div>}
-                            <div className="flex justify-between items-center pt-4">
-                                <button type="button" onClick={() => navigate(-1)} className="btn btn-ghost">
-                                    <ArrowLeft size={16} /> Go Back
-                                </button>
-                                <button type="submit" className="btn btn-primary btn-lg shadow-lg hover:shadow-primary/30" disabled={isSubmitting}>
-                                    {isSubmitting ? <span className="loading loading-spinner"></span> : 'Save Changes'}
+
+                        {/* ─── STATUS & SAVE ─── */}
+                        <motion.div variants={itemVariants} className="pt-2 space-y-6">
+                            {error && (
+                                <div className="p-4 rounded-xl border border-rose-500 bg-rose-950/80 text-rose-300 flex items-center gap-3 text-sm font-bold">
+                                    <AlertCircle size={20} />
+                                    <span>{error}</span>
+                                </div>
+                            )}
+                            {success && (
+                                <div className="p-4 rounded-xl border border-emerald-500 bg-emerald-950/80 text-emerald-300 flex items-center gap-3 text-sm font-bold">
+                                    <CheckCircle size={20} />
+                                    <span>{success}</span>
+                                </div>
+                            )}
+
+                            <div className="flex justify-end pb-12">
+                                <button
+                                    type="submit"
+                                    disabled={isSubmitting}
+                                    className="inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-black font-black text-lg transition-all duration-150 shadow-[0_0_24px_rgba(250,204,21,0.35)] hover:scale-[1.02] active:scale-95 cursor-pointer disabled:opacity-50"
+                                >
+                                    {isSubmitting ? (
+                                        <span className="loading loading-spinner loading-md"></span>
+                                    ) : (
+                                        <>
+                                            <Save size={22} />
+                                            <span>Save Changes</span>
+                                        </>
+                                    )}
                                 </button>
                             </div>
                         </motion.div>
-
                     </motion.div>
                 </form>
             </div>

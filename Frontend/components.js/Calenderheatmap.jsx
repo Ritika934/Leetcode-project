@@ -176,13 +176,13 @@ const CalendarHeatmap = ({ userId }) => {
 
     }, [activityData, loading]);
 
-    // Function to get the background color based on activity
-    const getColorClass = (count) => {
-        if (count > 8) return 'bg-success text-success-content';
-        if (count > 5) return 'bg-success/80';
-        if (count > 2) return 'bg-success/60';
-        if (count > 0) return 'bg-success/40';
-        return 'bg-base-300 hover:bg-base-content/20';
+    // Function to get styling based on activity: hollow when empty, green when question is done
+    const getBoxStyle = (day) => {
+        const hasSolved = Boolean(day.activityCount) && (typeof day.activityCount === 'number' ? day.activityCount > 0 : true);
+        if (hasSolved) {
+            return 'bg-emerald-500 border border-emerald-400 shadow-[0_0_6px_rgba(16,185,129,0.4)]';
+        }
+        return 'bg-transparent border border-zinc-600/50 hover:border-zinc-400 transition-colors';
     };
     
     // Show a loading skeleton while fetching data
@@ -194,15 +194,16 @@ const CalendarHeatmap = ({ userId }) => {
         <div className="bg-base-100 p-4 rounded-lg shadow-xl">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4">
                 <h3 className="text-xl font-bold mb-2 sm:mb-0">Contribution Activity</h3>
-                {/* Legend */}
-                <div className="flex items-center gap-2 text-xs">
-                    <span>Less</span>
-                    <div className="w-4 h-4 rounded-sm bg-base-300 border border-base-content/20"></div>
-                    <div className="w-4 h-4 rounded-sm bg-success/40"></div>
-                    <div className="w-4 h-4 rounded-sm bg-success/60"></div>
-                    <div className="w-4 h-4 rounded-sm bg-success/80"></div>
-                    <div className="w-4 h-4 rounded-sm bg-success text-success-content"></div>
-                    <span>More</span>
+                {/* Legend: Hollow vs Solved Green */}
+                <div className="flex items-center gap-4 text-xs">
+                    <div className="flex items-center gap-1.5">
+                        <div className="w-3.5 h-3.5 rounded-sm bg-transparent border border-zinc-600/50"></div>
+                        <span className="text-base-content/70">No Activity</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                        <div className="w-3.5 h-3.5 rounded-sm bg-emerald-500 border border-emerald-400"></div>
+                        <span className="text-base-content/90 font-semibold">Solved</span>
+                    </div>
                 </div>
             </div>
 
@@ -215,21 +216,20 @@ const CalendarHeatmap = ({ userId }) => {
                         <div className="grid grid-cols-7 gap-1 text-center text-xs text-base-content/70">
                             {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(day => <div key={day}>{day}</div>)}
                         </div>
-                        {/* Days grid */}
-                        <div className="grid grid-cols-7 gap-1 mt-1">
+                        {/* Days grid - Hollow boxes without dates inside, marked green when solved */}
+                        <div className="grid grid-cols-7 gap-1.5 mt-2">
                             {month.days.map(day => {
                                 if (day.isPlaceholder) {
                                     return <div key={day.key}></div>; // Empty div for placeholder
                                 }
-                                const tooltipText = day.activityCount > 0
-                                    ? `${day.activityCount} contribution${day.activityCount > 1 ? 's' : ''} on ${day.fullDate.toLocaleDateString()}`
-                                    : `No contributions on ${day.fullDate.toLocaleDateString()}`;
+                                const hasSolved = Boolean(day.activityCount) && (typeof day.activityCount === 'number' ? day.activityCount > 0 : true);
+                                const tooltipText = hasSolved
+                                    ? `Problem solved on ${day.fullDate.toLocaleDateString()}`
+                                    : `${day.fullDate.toLocaleDateString()}: No submission`;
 
                                 return (
                                     <div key={day.key} className="tooltip w-full" data-tip={tooltipText}>
-                                        <div className={`flex items-center justify-center w-full aspect-square rounded ${getColorClass(day.activityCount)} ${day.isToday ? 'ring-2 ring-primary ring-offset-2 ring-offset-base-200' : ''}`}>
-                                            <span className="text-xs">{day.date}</span>
-                                        </div>
+                                        <div className={`w-full aspect-square rounded-sm ${getBoxStyle(day)} ${day.isToday ? 'ring-1 ring-yellow-400' : ''}`} />
                                     </div>
                                 );
                             })}

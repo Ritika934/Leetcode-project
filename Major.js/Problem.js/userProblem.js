@@ -180,23 +180,17 @@ const getproblembyid =async(req , res) => {
 const video = await Solutionvideo.find({problemId:id})
 
 
-const problemObj=problem.toObject()
+const problemObj = problem.toObject();
 
-if (video.length>0){
- problemObj.secureUrl=video[0].secureUrl,
- problemObj.cloudinaryPublicId=video[0].cloudinaryPublicId
- problemObj.duration=video[0].duration
-
-  res.status(200).send(problemObj)
-
+if (video.length > 0) {
+    problemObj.secureUrl = video[0].secureUrl;
+    problemObj.cloudinaryPublicId = video[0].cloudinaryPublicId;
+    problemObj.duration = video[0].duration;
+} else {
+    problemObj.secureUrl = null;
 }
 
-else{
- 
-problemObj.secureUrl = null
-}
-
-  res.status(200).send(problemObj)
+return res.status(200).send(problemObj);
     
   }
 
@@ -249,23 +243,18 @@ const submittedanswers = async(req , res) =>{
  
   try{
 
-  const userId = await req.userfind._id
+  const userId = req.userfind._id
    
   const problemId = req.params.id
 
-   const ans = await submission.find({userId,problemId})
+   const ans = await submission.find({userId,problemId}).sort({ createdAt: -1 })
 
-  //  if(ans.length==0){
-  //  res.json({})
-  //  }
-
-   const finalanswer= ans.filter(obj=>obj.runtime!==0||obj.memory!==0)
+   // Only submissions that executed without error should be displayed
+   const finalanswer= ans.filter(obj=> obj.status === "accepted" || obj.status === "wrong")
    
-   res.status(201).json({
+   res.status(200).json({
      finalanswer
    })
-
-console.log(finalanswer)
 
   }
   catch(err){

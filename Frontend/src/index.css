@@ -1,2 +1,73 @@
 @import "tailwindcss";
 @plugin "daisyui";
+
+:root {
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-editorial: "Lora", Georgia, serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+body {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom Serif & Monospace Typography Helpers */
+.font-classic-serif {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+}
+
+.font-editorial {
+  font-family: "Lora", Georgia, serif;
+}
+
+.font-mono-code {
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* Black & Yellow Dark Mode Overrides */
+[data-theme="dark"] {
+  --color-base-100: #0a0a0c;
+  --color-base-200: #121215;
+  --color-base-300: #1d1d22;
+  --color-base-content: #f4f4f5;
+  --color-primary: #facc15; /* Yellow 400 */
+  --color-primary-content: #09090b; /* Pure contrast black */
+  --color-warning: #f59e0b;
+  background-color: #0a0a0c;
+  color: #f4f4f5;
+}
+
+/* Warm Parchment & Rich Amber Light Mode */
+[data-theme="light"] {
+  --color-base-100: #fcfbf9;
+  --color-base-200: #f4efe6;
+  --color-base-300: #e5ded2;
+  --color-base-content: #1c1917;
+  --color-primary: #b45309; /* Deep warm amber */
+  --color-primary-content: #ffffff;
+  --color-warning: #d97706;
+  background-color: #fcfbf9;
+  color: #1c1917;
+}
+
+/* Glow & Custom Effects */
+.gold-glow {
+  box-shadow: 0 0 25px -5px rgba(250, 204, 21, 0.25);
+}
+
+.gold-glow-hover:hover {
+  box-shadow: 0 0 30px -4px rgba(250, 204, 21, 0.35);
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, #fef08a 0%, #facc15 50%, #eab308 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gold-gradient-light {
+  background: linear-gradient(135deg, #92400e 0%, #b45309 60%, #d97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

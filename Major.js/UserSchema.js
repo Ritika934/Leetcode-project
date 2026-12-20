@@ -20,8 +20,8 @@ const userschema=new Schema({
 
     FirstName:{
         type:String,
-        minLength:3,
-        maxLength:20,
+        minLength:2,
+        maxLength:60,
         required:true
 
     },
